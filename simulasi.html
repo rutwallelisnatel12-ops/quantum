@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Schrodinger 3D - Partikel dalam Kotak</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#06060f;--fg:#f0f4ff;--pr:#0be8f0;--sc:#9b6eff;--ac:#f059c8;--bd:#1e2040;--mt:#7a88aa}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(circle at 50% 0%,rgba(155,110,255,.12) 0%,transparent 50%),radial-gradient(circle at 100% 100%,rgba(11,232,240,.10) 0%,transparent 40%);
+  background-attachment:fixed}
+h1,h2,h3,h4,h5,h6{font-family:'Outfit',sans-serif;font-weight:700}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;
+  padding:.9rem 2rem;background:rgba(6,6,15,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:.6rem;font-family:'Outfit',sans-serif;font-size:1.2rem;font-weight:700;
+  color:var(--fg);cursor:pointer;text-decoration:none}
+.logo .ico{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,rgba(11,232,240,.2),rgba(155,110,255,.2));
+  border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:1.3rem}
+.logo span{color:var(--pr)}
+.nav-links{display:flex;align-items:center;gap:.15rem}
+.nav-links a{display:flex;align-items:center;gap:.4rem;padding:.45rem .85rem;border-radius:8px;font-size:.875rem;font-weight:500;
+  text-decoration:none;color:var(--mt);transition:all .2s;cursor:pointer;border:1px solid transparent}
+.nav-links a:hover{color:var(--fg);background:rgba(255,255,255,.05)}
+.nav-links a.on{color:var(--pr);background:rgba(11,232,240,.08);border-color:rgba(11,232,240,.2)}
+.hbg{display:none;background:none;border:none;color:var(--fg);font-size:1.5rem;cursor:pointer}
+.page{display:none;min-height:100vh;padding-top:4.5rem}
+.page.on{display:block;animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.glass{background:rgba(13,13,30,.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 32px rgba(0,0,0,.5)}
+footer{text-align:center;padding:2rem;border-top:1px solid var(--bd);color:var(--mt);font-size:.8rem;margin-top:3rem}
+.btn1{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.8rem;border-radius:12px;
+  background:linear-gradient(135deg,var(--pr),#007adf);color:#000;font-weight:700;font-size:.95rem;
+  border:none;cursor:pointer;box-shadow:0 0 24px rgba(11,232,240,.25);transition:all .3s}
+.btn1:hover{transform:translateY(-2px);box-shadow:0 0 36px rgba(11,232,240,.4)}
+.btn2{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 1.8rem;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);color:var(--fg);
+  font-weight:700;font-size:.95rem;cursor:pointer;transition:all .3s}
+.btn2:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.hero{padding:5rem 2rem 8rem;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:.5rem;padding:.4rem 1rem;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:.85rem;margin-bottom:1.5rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--pr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{font-size:clamp(2rem,5.5vw,4rem);line-height:1.15;max-width:800px;margin:0 auto 1.2rem}
+.hl{background:linear-gradient(90deg,var(--pr),var(--sc));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{font-size:1.05rem;color:var(--mt);max-width:580px;margin:0 auto 2.5rem;line-height:1.7}
+.hbtns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.feats{padding:4rem 2rem;background:rgba(0,0,0,.2);border-top:1px solid var(--bd)}
+.feats h2{text-align:center;font-size:1.8rem;margin-bottom:.6rem}
+.feats>p{text-align:center;color:var(--mt);margin-bottom:3rem}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.5rem;max-width:1100px;margin:0 auto}
+.fcard{padding:1.8rem;border-radius:20px;cursor:pointer;transition:all .3s;text-align:left}
+.fcard:hover{border-color:rgba(11,232,240,.3);transform:translateY(-4px)}
+.fcard .ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.2rem}
+.fcard h3{font-size:1.1rem;margin-bottom:.5rem;color:var(--fg)}
+.fcard p{font-size:.875rem;color:var(--mt);line-height:1.6}
+.kwrap{max-width:800px;margin:0 auto;padding:2.5rem 1.5rem}
+.kpanel{padding:2.5rem;border-radius:24px}
+.kpanel h1{font-size:2rem;margin-bottom:2rem;background:linear-gradient(90deg,var(--pr),var(--sc));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ksec{margin-bottom:2.5rem}
+.ksec h2{font-size:1.2rem;padding-bottom:.5rem;border-bottom:1px solid var(--bd);margin-bottom:1rem;color:var(--fg)}
+.ksec p,.ksec ul{color:var(--mt);line-height:1.8;margin-bottom:.7rem}
+.ksec ul{padding-left:1.2rem}
+.ksec ul li{margin-bottom:.5rem}
+.mbox{background:rgba(0,0,0,.35);border:1px solid var(--bd);border-radius:14px;padding:1.2rem 1.5rem;margin:1rem 0;overflow-x:auto}
+.mbox.gc{border-color:rgba(11,232,240,.25);box-shadow:0 0 24px rgba(11,232,240,.1)}
+.mbox.gp{border-color:rgba(155,110,255,.25);box-shadow:0 0 24px rgba(155,110,255,.1)}
+.mlbl{font-size:.8rem;color:var(--mt);margin-bottom:.5rem}
+.swrap{display:flex;flex-wrap:wrap;gap:1.5rem;max-width:1200px;margin:0 auto;padding:1.5rem;min-height:calc(100vh - 4.5rem)}
+.sbar{width:300px;flex-shrink:0;display:flex;flex-direction:column;gap:1.2rem}
+.span{padding:1.5rem;border-radius:18px}
+.span h2{font-size:1.05rem;margin-bottom:1.2rem;padding-bottom:.7rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.5rem;color:var(--fg)}
+.pg{margin-bottom:1.2rem}
+.plbl{display:flex;justify-content:space-between;margin-bottom:.5rem;font-size:.85rem}
+.plbl span:first-child{color:var(--mt)}
+.plbl span:last-child{font-family:monospace;font-weight:700}
+.cc{color:#0bc8f0}.cp{color:#a78bfa}.cpk{color:#f472b6}
+input[type=range]{width:100%;height:6px;border-radius:4px;background:rgba(255,255,255,.1);appearance:none;cursor:pointer;outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--pr);cursor:pointer}
+.edis{text-align:center;background:rgba(0,0,0,.4);border-radius:12px;padding:1rem;overflow-x:auto}
+.scwrap{flex:1;min-width:300px;min-height:480px;border-radius:18px;position:relative;overflow:hidden}
+.scwrap canvas{width:100%;height:100%;display:block}
+.mtog{position:absolute;top:12px;left:12px;z-index:10;display:flex;background:rgba(0,0,0,.65);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px;gap:2px}
+.mtog button{padding:.4rem .8rem;border-radius:7px;border:none;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .2s;background:transparent;color:var(--mt)}
+.mtog button.on{background:rgba(11,232,240,.15);color:var(--pr)}
+.rbtn{position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,.65);backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.4rem .75rem;color:var(--mt);cursor:pointer;font-size:.8rem;transition:all .2s}
+.rbtn:hover{color:var(--fg);background:rgba(255,255,255,.1)}
+.vwrap{max-width:1200px;margin:0 auto;padding:1.5rem}
+.vhdr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}
+.vhdr h1{font-size:1.7rem;display:flex;align-items:center;gap:.5rem}
+.vbody{display:flex;flex-wrap:wrap;gap:1.5rem}
+.vctl{width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:1rem}
+.vcw{flex:1;min-width:300px;height:520px;border-radius:18px;position:relative;overflow:hidden}
+.vcw canvas{position:absolute;inset:0;width:100%;height:100%}
+.qnc{margin-bottom:1rem}
+.qnc .lbl{font-size:.8rem;color:var(--mt);font-family:monospace;margin-bottom:.4rem;display:flex;justify-content:space-between}
+.qnbs{display:flex;gap:6px}
+.qnbs button{flex:1;padding:.35rem 0;border-radius:6px;border:none;font-size:.85rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.05);color:var(--mt);transition:all .2s}
+.qnbs button.ac{background:#0bc8f0;color:#000}
+.qnbs button.ap{background:#9b6eff;color:#fff}
+.qnbs button.ak{background:#f472b6;color:#fff}
+.lgnd{padding:1rem;border-radius:12px}
+.lgnd h4{font-size:.85rem;margin-bottom:.6rem}
+.lgnd ul{font-size:.75rem;color:var(--mt);list-style:none}
+.lgnd ul li{margin-bottom:.4rem}
+.kuwrap{max-width:750px;margin:0 auto;padding:2rem 1.5rem}
+.kuhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem}
+.kuhdr h1{font-size:1.8rem}
+.kuctr{padding:.4rem 1rem;border-radius:999px;border:1px solid rgba(11,232,240,.25);color:var(--pr);font-family:monospace;font-weight:700}
+.pbar{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-bottom:2rem}
+.pfill{height:100%;background:linear-gradient(90deg,var(--pr),var(--sc));border-radius:4px;transition:width .4s ease}
+.kcard{padding:2rem 2.5rem;border-radius:24px}
+.kcard h2{font-size:1.15rem;font-weight:600;margin-bottom:1.8rem;line-height:1.6;color:var(--fg);font-family:'DM Sans',sans-serif}
+.opts{display:flex;flex-direction:column;gap:.75rem}
+.obtn{width:100%;text-align:left;padding:1rem 1.2rem;border-radius:12px;border:2px solid rgba(255,255,255,.1);
+  background:rgba(255,255,255,.04);color:#c5cce8;font-size:.95rem;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:1rem;font-family:'DM Sans',sans-serif}
+.obtn:hover:not(:disabled){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.obtn.cor{background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.5);color:#86efac}
+.obtn.wrg{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.5);color:#fca5a5}
+.obtn.dim{opacity:.4}
+.obtn:disabled{cursor:not-allowed}
+.expbox{margin-top:1.5rem;padding:1.2rem 1.5rem;background:rgba(11,232,240,.07);border:1px solid rgba(11,232,240,.2);border-radius:14px;animation:fi .3s ease}
+.expbox h4{color:var(--pr);margin-bottom:.5rem;font-size:.9rem}
+.expbox p{color:var(--mt);font-size:.9rem;line-height:1.6}
+.nxtbtn{display:block;width:100%;margin-top:1.2rem;padding:.85rem;border-radius:10px;border:none;
+  background:var(--pr);color:#000;font-weight:700;font-size:.95rem;cursor:pointer;transition:all .2s}
+.nxtbtn:hover{background:#3af0f5}
+.rescrd{text-align:center;padding:3rem 2rem;border-radius:28px;position:relative;overflow:hidden}
+.rescrd::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(11,232,240,.07),rgba(155,110,255,.07))}
+.rescrd .trp{font-size:5rem;display:block;margin-bottom:1rem}
+.rescrd h2{font-size:2rem;margin-bottom:.5rem;position:relative}
+.rescrd .msg{color:var(--mt);font-size:1.05rem;margin-bottom:2rem;position:relative}
+.rescrd .scbig{font-size:4rem;font-weight:900;font-family:'Outfit',sans-serif;
+  background:linear-gradient(90deg,var(--pr),var(--ac));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.25rem;position:relative}
+.rescrd .scsub{color:var(--mt);margin-bottom:2.5rem;position:relative}
+.awrap{max-width:1000px;margin:0 auto;padding:2.5rem 1.5rem}
+.ahdr{text-align:center;margin-bottom:3rem}
+.ahdr h1{font-size:2.2rem;margin-bottom:.75rem;background:linear-gradient(90deg,var(--pr),var(--ac));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ahdr p{color:var(--mt);max-width:600px;margin:0 auto;line-height:1.7}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.5rem;margin-bottom:2.5rem}
+.tcard{padding:2rem 1.5rem;border-radius:24px;text-align:center;transition:all .3s}
+.tcard:hover{border-color:rgba(11,232,240,.35);transform:translateY(-4px)}
+.tav{width:80px;height:80px;border-radius:50%;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;font-family:'Outfit',sans-serif;
+  color:rgba(255,255,255,.3);margin:0 auto 1.2rem;transition:color .3s}
+.tcard:hover .tav{color:var(--pr)}
+.tcard h3{font-size:1.05rem;margin-bottom:.3rem}
+.tcard .role{font-size:.8rem;color:var(--pr);font-weight:600;margin-bottom:.3rem}
+.tcard .univ{font-size:.75rem;color:var(--mt);display:flex;align-items:center;justify-content:center;gap:.3rem}
+.ainfo{padding:2rem 2.5rem;border-radius:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem;border-left:4px solid var(--pr)}
+.ainfo h2{font-size:1.4rem;margin-bottom:.5rem}
+.ainfo p{color:var(--mt);line-height:1.7}
+.ameta{display:flex;flex-direction:column;gap:.6rem;flex-shrink:0}
+.ameta span{font-size:.875rem;color:#c5cce8;display:flex;align-items:center;gap:.5rem}
+@media(max-width:768px){
+  .nav-links{display:none;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:rgba(6,6,15,.98);padding:1rem;gap:.3rem;border-bottom:1px solid var(--bd)}
+  .nav-links.open{display:flex}
+  .hbg{display:block}
+  .sbar{width:100%}
+  .vctl{width:100%}
+  .kcard{padding:1.2rem 1rem}
+}
+.katex-display{overflow-x:auto;padding:.5rem 0}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo" onclick="gp('home')">
+    <div class="ico">&#9883;</div>
+    Kuantum<span>3D</span>
+  </div>
+  <div class="nav-links" id="NL">
+    <a onclick="gp('home')" id="na0">&#9711; Beranda</a>
+    <a onclick="gp('konsep')" id="na1">&#128216; Konsep</a>
+    <a onclick="gp('simulasi')" id="na2">&#128230; Simulasi 3D</a>
+    <a onclick="gp('visualisasi')" id="na3">&#128200; Visualisasi</a>
+    <a onclick="gp('kuis')" id="na4">&#127891; Kuis</a>
+    <a onclick="gp('about')" id="na5">&#128101; Tentang Kami</a>
+  </div>
+  <button class="hbg" onclick="toggleMenu()">&#9776;</button>
+</nav>
+<div class="page on" id="page-home">
+  <section class="hero">
+    <div class="badge"><span class="dot"></span> Simulasi Interaktif Fisika Kuantum</div>
+    <h1>Jelajahi Dunia Mikroskopis dengan<br><span class="hl">Persamaan Schrodinger</span></h1>
+    <p>Platform pembelajaran interaktif untuk memvisualisasikan partikel dalam kotak 3D. Pahami konsep fisika kuantum melalui simulasi yang intuitif dan menarik.</p>
+    <div class="hbtns">
+      <button class="btn1" onclick="gp('simulasi')">&#128230; Mulai Simulasi</button>
+      <button class="btn2" onclick="gp('konsep')">Pelajari Konsep &#8594;</button>
+    </div>
+  </section>
+  <section class="feats">
+    <h2>Fitur Utama</h2>
+    <p>Kami merancang platform ini untuk membuat konsep abstrak mekanika kuantum menjadi visual dan mudah dipahami.</p>
+    <div class="fgrid">
+      <div class="fcard glass" onclick="gp('konsep')">
+        <div class="ico" style="background:linear-gradient(135deg,rgba(59,130,246,.3),rgba(11,232,240,.3))">&#128216;</div>
+        <h3>Konsep Dasar</h3>
+        <p>Pelajari teori Persamaan Schrodinger 3D dan model partikel dalam kotak secara mendalam.</p>
+      </div>
+      <div class="fcard glass" onclick="gp('simulasi')">
+        <div class="ico" style="background:linear-gradient(135deg,rgba(11,232,240,.3),rgba(0,122,223,.3))">&#128230;</div>
+        <h3>Simulasi 3D</h3>
+        <p>Interaksi langsung dengan partikel dalam kotak 3D. Ubah bilangan kuantum dan amati perubahannya.</p>
+      </div>
+      <div class="fcard glass" onclick="gp('visualisasi')">
+        <div class="ico" style="background:linear-gradient(135deg,rgba(155,110,255,.3),rgba(240,89,200,.3))">&#128200;</div>
+        <h3>Visualisasi Gelombang</h3>
+        <p>Melihat bentuk nyata probabilitas fungsi gelombang kuantum dalam ruang 3 dimensi.</p>
+      </div>
+      <div class="fcard glass" onclick="gp('kuis')">
+        <div class="ico" style="background:linear-gradient(135deg,rgba(244,72,182,.3),rgba(240,89,200,.3))">&#127891;</div>
+        <h3>Uji Pemahaman</h3>
+        <p>Evaluasi pengetahuan Anda tentang fisika kuantum melalui kuis interaktif 10 soal.</p>
+      </div>
+    </div>
+  </section>
+  
+</div>
+<div class="page" id="page-konsep">
+  <div class="kwrap">
+    <div class="kpanel glass">
+      <h1>Konsep Persamaan Schrodinger 3D</h1>
+      <div class="ksec">
+        <h2>1. Pendahuluan</h2>
+        <p>Persamaan Schrodinger adalah fondasi mekanika kuantum yang mendeskripsikan bagaimana keadaan kuantum dari suatu sistem fisik berubah terhadap waktu. Dalam kasus partikel dalam kotak 3D, kita meninjau sebuah partikel yang terperangkap dalam kotak kubus berdimensi $L \times L \times L$ dengan dinding yang tak terhingga.</p>
+        <div class="mbox">
+          <div class="mlbl">Persamaan Schrodinger tak gayut waktu:</div>
+          $$\hat{H}\psi = E\psi$$
+          $$-\frac{\hbar^2}{2m} \nabla^2 \psi(x,y,z) + V(x,y,z)\psi(x,y,z) = E\psi(x,y,z)$$
+        </div>
+      </div>
+      <div class="ksec">
+        <h2>2. Syarat Batas dan Potensial</h2>
+        <p>Potensial $V(x,y,z)$ bernilai nol di dalam kotak dan tak terhingga di luar kotak:</p>
+        <div class="mbox">
+          $$V(x,y,z) = \begin{cases} 0 & \text{jika } 0 < x,y,z < L \\ \infty & \text{lainnya} \end{cases}$$
+        </div>
+        <p>Syarat batas: $\psi(0,y,z) = \psi(L,y,z) = 0$ dan seterusnya untuk sumbu Y dan Z.</p>
+      </div>
+      <div class="ksec">
+        <h2>3. Fungsi Gelombang</h2>
+        <p>Fungsi gelombang ternormalisasi untuk partikel dalam kotak kubus 3D:</p>
+        <div class="mbox gc">
+          $$\psi_{n_x,n_y,n_z}(x,y,z) = \sqrt{\frac{8}{L^3}} \sin\!\left(\frac{n_x \pi x}{L}\right) \sin\!\left(\frac{n_y \pi y}{L}\right) \sin\!\left(\frac{n_z \pi z}{L}\right)$$
+        </div>
+        <p>Dimana $n_x, n_y, n_z$ adalah bilangan kuantum utama yang mengambil nilai bilangan bulat positif (1, 2, 3, ...). Nilai nol tidak diizinkan.</p>
+      </div>
+      <div class="ksec">
+        <h2>4. Probabilitas</h2>
+        <p>Kuadrat magnitudo fungsi gelombang $|\psi|^2$ mendeskripsikan probabilitas kepadatan:</p>
+        <div class="mbox">$$P(x,y,z) = |\psi_{n_x,n_y,n_z}(x,y,z)|^2$$</div>
+      </div>
+      <div class="ksec">
+        <h2>5. Tingkat Energi dan Kuantisasi</h2>
+        <p>Energi partikel hanya dapat mengambil nilai-nilai tertentu yang diskrit:</p>
+        <div class="mbox gp">
+          $$E_{n_x,n_y,n_z} = \frac{h^2}{8mL^2}(n_x^2 + n_y^2 + n_z^2)$$
+        </div>
+        <ul>
+          <li><strong>Zero-point energy:</strong> Tingkat energi terendah saat $n_x=n_y=n_z=1$.</li>
+          <li><strong>Degenerasi:</strong> Keadaan berbeda dengan energi sama. Contoh: $(2,1,1)$, $(1,2,1)$, $(1,1,2)$.</li>
+          <li><strong>Node (Simpul):</strong> Jumlah simpul per sumbu = $n - 1$.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  
+</div>
+<div class="page" id="page-simulasi">
+  <div class="swrap">
+    <div class="sbar">
+      <div class="span glass">
+        <h2>&#9881; Parameter Simulasi</h2>
+        <div class="pg">
+          <div class="plbl"><span>Ukuran Kotak (L)</span><span class="cc" id="lv">10 nm</span></div>
+          <input type="range" min="5" max="20" value="10" id="slL" oninput="uSim()">
+        </div>
+        <div class="pg">
+          <div class="plbl"><span>Bilangan Kuantum <b class="cc">nx</b></span><span class="cc" id="nxv">1</span></div>
+          <input type="range" min="1" max="5" value="1" id="slNx" oninput="uSim()">
+        </div>
+        <div class="pg">
+          <div class="plbl"><span>Bilangan Kuantum <b class="cp">ny</b></span><span class="cp" id="nyv">1</span></div>
+          <input type="range" min="1" max="5" value="1" id="slNy" oninput="uSim()">
+        </div>
+        <div class="pg">
+          <div class="plbl"><span>Bilangan Kuantum <b class="cpk">nz</b></span><span class="cpk" id="nzv">1</span></div>
+          <input type="range" min="1" max="5" value="1" id="slNz" oninput="uSim()">
+        </div>
+      </div>
+      <div class="span glass" style="border-color:rgba(11,232,240,.2);box-shadow:0 0 24px rgba(11,232,240,.08)">
+        <h2>&#9889; Tingkat Energi</h2>
+        <div class="edis" id="edisp"></div>
+        <p style="font-size:.75rem;color:var(--mt);text-align:center;margin-top:.75rem">Energi bergantung pada kuadrat bilangan kuantum.</p>
+      </div>
+    </div>
+    <div class="scwrap glass">
+      <div class="mtog">
+        <button class="on" id="mS" onclick="setMode('single')">Partikel Klasik</button>
+        <button id="mC" onclick="setMode('cloud')">Awan Probabilitas</button>
+      </div>
+      <button class="rbtn" onclick="resetSim()">&#8635; Reset</button>
+      <canvas id="simCanvas"></canvas>
+    </div>
+  </div>
+  
+</div>
+<div class="page" id="page-visualisasi">
+  <div class="vwrap">
+    <div class="vhdr">
+      <div>
+        <h1>&#128200; Peta Densitas Probabilitas</h1>
+        <p style="color:var(--mt);margin-top:.4rem">Visualisasi volumetrik dari kuadrat fungsi gelombang $$ |psi|^2 $$ Warna Cyan = fase positif, Magenta = fase negatif.
+        </p>
+        
+$$
+\psi(x,y,z) \propto 
+\sin\left(\frac{2\pi x}{L}\right)
+\sin\left(\frac{2\pi y}{L}\right)
+\sin\left(\frac{\pi z}{L}\right)
+       $$
+
+      </div>
+      <div class="glass" style="padding:.8rem 1.2rem;border-radius:14px;text-align:center" id="veq">
+
+</div>
+    </div>
+    <div class="vbody">
+      <div class="vctl">
+        <div class="span glass">
+          <h2 style="font-size:1rem">Kontrol Keadaan</h2>
+          <div class="qnc">
+            <div class="lbl"><span>nx</span><span id="vnxv">1</span></div>
+            <div class="qnbs" id="vnxb">
+              <button onclick="svq('nx',1)" class="ac">1</button>
+              <button onclick="svq('nx',2)">2</button>
+              <button onclick="svq('nx',3)">3</button>
+              <button onclick="svq('nx',4)">4</button>
+            </div>
+          </div>
+          <div class="qnc">
+            <div class="lbl"><span>ny</span><span id="vnyv">2</span></div>
+            <div class="qnbs" id="vnyb">
+              <button onclick="svq('ny',1)">1</button>
+              <button onclick="svq('ny',2)" class="ap">2</button>
+              <button onclick="svq('ny',3)">3</button>
+              <button onclick="svq('ny',4)">4</button>
+            </div>
+          </div>
+          <div class="qnc">
+            <div class="lbl"><span>nz</span><span id="vnzv">1</span></div>
+            <div class="qnbs" id="vnzb">
+              <button onclick="svq('nz',1)" class="ak">1</button>
+              <button onclick="svq('nz',2)">2</button>
+              <button onclick="svq('nz',3)">3</button>
+              <button onclick="svq('nz',4)">4</button>
+            </div>
+          </div>
+        </div>
+        <div class="lgnd glass">
+          <h4>Keterangan:</h4>
+          <ul>
+           <li>Titik merepresentasikan area dimana partikel paling mungkin ditemukan.</li>
+            <li>Semakin padat/terang titik, probabilitasnya semakin besar.</li>
+            <li>Jumlah "lobus" (gumpalan) pada setiap sumbu sama dengan bilangan kuantumnya.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="vcw glass"><canvas id="visCanvas"></canvas></div>
+    </div>
+  </div>
+  
+</div>
+<div class="page" id="page-kuis">
+  <div class="kuwrap">
+    <div class="kuhdr">
+      <h1>Kuis Evaluasi</h1>
+      <div class="kuctr" id="kctr">1 / 10</div>
+    </div>
+    <div class="pbar"><div class="pfill" id="kprog" style="width:0%"></div></div>
+    <div id="kcont"></div>
+  </div>
+  
+</div>
+<div class="page" id="page-about">
+  <div class="awrap">
+    <div class="ahdr">
+      <h1>Tentang Pengembang</h1>
+      <p>Proyek Simulasi Fisika Kuantum ini dikembangkan sebagai media pembelajaran interaktif untuk memenuhi tugas Mata Kuliah Fisika Kuantum.</p>
+    </div>
+    <div class="tgrid">
+      <div class="tcard glass">
+
+  <div style="width:90px;height:90px;border-radius:50%;overflow:hidden;margin:0 auto 15px auto;">
+    <img src="Ines.jpeg" onclick="openLightbox(this.src)" style="width:100%;height:100%;object-fit:cover;cursor:pointer;">
+  </div>
+
+  <h3>Ines Julwana Telaumbanua</h3>
+  <div class="role">Pendidikan Fisika Bilingual</div>
+  <div class="univ">&#127891; Universitas Negeri Medan</div>
+
+</div>
+      <div class="tcard glass">
+
+  <div style="width:90px;height:90px;border-radius:50%;overflow:hidden;margin:0 auto 15px auto;">
+    <img src="Rut.jpeg" alt="Rut" onclick="openLightbox(this.src)" style="width:100%;height:100%;object-fit:cover;cursor:pointer;">
+  </div>
+
+  <h3>Rut Walle Lisna Telaumbanua</h3>
+  <div class="role">Pendidikan Fisika Bilingual</div>
+  <div class="univ">&#127891; Universitas Negeri Medan</div>
+
+</div>
+
+      <div class="tcard glass">
+
+  <div style="width:90px;height:90px;border-radius:50%;overflow:hidden;margin:0 auto 15px auto;">
+    <img src="Cantika.jpeg" onclick="openLightbox(this.src)" style="width:100%;height:100%;object-fit:cover;cursor:pointer;">
+  </div>
+
+  <h3>Cantika Maria W Seran</h3>
+  <div class="role">Pendidikan Fisika Bilingual</div>
+  <div class="univ">&#127891; Universitas Negeri Medan</div>
+
+</div>
+
+<div style="
+max-width:1100px;
+margin:50px auto;
+padding:30px;
+border-radius:20px;
+background:rgba(255,255,255,0.04);
+box-shadow:0 0 25px rgba(0,0,0,0.4);
+text-align:center;
+">
+
+<h2 style="margin-bottom:25px;">
+Foto Bersama Tim
+</h2>
+
+<div style="
+display:flex;
+justify-content:center;
+gap:25px;
+">
+
+<img src="Foto 1.jpeg"
+onclick="openLightbox(this.src)"
+style="
+width:260px;
+height:180px;
+object-fit:cover;
+border-radius:15px;
+cursor:pointer;
+transition:0.3s;
+"
+onmouseover="this.style.transform='scale(1.07)'"
+onmouseout="this.style.transform='scale(1)'">
+
+<img src="Foto 2.jpeg"
+onclick="openLightbox(this.src)"
+style="
+width:260px;
+height:180px;
+object-fit:cover;
+border-radius:15px;
+cursor:pointer;
+transition:0.3s;
+"
+onmouseover="this.style.transform='scale(1.07)'"
+onmouseout="this.style.transform='scale(1)'">
+
+<img src="Foto 3.jpeg"
+onclick="openLightbox(this.src)"
+style="
+width:260px;
+height:180px;
+object-fit:cover;
+border-radius:15px;
+cursor:pointer;
+transition:0.3s;
+"
+onmouseover="this.style.transform='scale(1.07)'"
+onmouseout="this.style.transform='scale(1)'">
+
+</div>
+
+<div class="glass" style="
+max-width:900px;
+margin:35px auto;
+padding:28px 35px;
+border-radius:18px;
+text-align:center;
+">
+
+<p style="
+font-size:19px;
+font-style:italic;
+color:#d6dcff;
+line-height:1.8;
+">
+<p>
+“Jika setelah belajar ini kamu merasa sedikit bingung… selamat!<br>
+Itu tandanya kamu sudah benar-benar jauh dari Tuhan.” 😄
+</p>
+
+
+</div>
+
+<div class="glass" style="
+max-width:850px;
+margin:20px auto 0 auto;
+padding:25px 30px;
+border-radius:18px;
+text-align:center;
+font-style:italic;
+line-height:1.7;
+color:#d6dcff;
+">
+
+“Di dunia kuantum, partikel saja bisa berada di banyak kemungkinan…
+jadi tidak apa-apa kalau jawaban kita juga masih mencari kemungkinan.” 😆✨
+
+<span style="opacity:0.7;font-size:14px;">— Humor Fisika Kuantum</span>
+
+</div>
+
+</div>
+
+<div id="lightbox"
+onclick="closeLightbox()"
+style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,0.9);justify-content:center;align-items:center;z-index:999;">
+
+<img id="lightbox-img" style="max-width:90%;max-height:90%;border-radius:10px;">
+
+</div>
+
+<script>
+
+function openLightbox(src){
+document.getElementById("lightbox").style.display="flex";
+document.getElementById("lightbox-img").src=src;
+}
+
+function closeLightbox(){
+document.getElementById("lightbox").style.display="none";
+}
+
+</script>
+</div>
+
+</div>
+
+    <div id="tujuan-proyek" class="ainfo glass">
+  <div>
+    <h2>Tujuan Proyek</h2>
+    <p>Mengubah konsep abstrak mekanika kuantum, khususnya model partikel dalam kotak 3 dimensi, menjadi visualisasi interaktif yang mudah dipahami oleh mahasiswa fisika.</p>
+  </div>
+  <div class="ameta">
+    <span>📍 UNIMED, Medan, Indonesia</span>
+    <span>📚 Fisika Kuantum 2026</span>
+    <span>🔬 Analisis Pemahaman Konseptual</span>
+  </div>
+    </div>
+
+</div>
+
+  </div>
+  <footer>
+    <p>Dibuat untuk Mata Kuliah Fisika Kuantum &copy; 2026</p>
+    <p style="margin-top:.4rem">Pendidikan Fisika Bilingual, Universitas Negeri Medan</p>
+  </footer>
+</div>
+<script>
+var PAGES = ['home','konsep','simulasi','visualisasi','kuis','about'];
+function gp(name) {
+  var i;
+  for (i = 0; i < PAGES.length; i++) {
+    document.getElementById('page-' + PAGES[i]).classList.remove('on');
+    document.getElementById('na' + i).classList.remove('on');
+  }
+  document.getElementById('page-' + name).classList.add('on');
+  var idx = PAGES.indexOf(name);
+  if (idx >= 0) document.getElementById('na' + idx).classList.add('on');
+  document.getElementById('NL').classList.remove('open');
+  window.scrollTo(0, 0);
+  if (name === 'simulasi' && !simInit) initSim();
+  if (name === 'visualisasi' && !visInit) initVis();
+  if (name === 'kuis') initKuis();
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]
+    });
+  }
+}
+function toggleMenu() {
+  document.getElementById('NL').classList.toggle('open');
+}
+var SS = {nx:1,ny:1,nz:1,L:10,mode:'single',px:5,py:5,pz:5,vx:.1,vy:.1,vz:.1,aX:.5,aY:.5,cloud:[]};
+var simInit = false;
+function uSim() {
+  SS.nx = parseInt(document.getElementById('slNx').value);
+  SS.ny = parseInt(document.getElementById('slNy').value);
+  SS.nz = parseInt(document.getElementById('slNz').value);
+  SS.L  = parseInt(document.getElementById('slL').value);
+  document.getElementById('nxv').textContent = SS.nx;
+  document.getElementById('nyv').textContent = SS.ny;
+  document.getElementById('nzv').textContent = SS.nz;
+  document.getElementById('lv').textContent  = SS.L + ' nm';
+  var ef = SS.nx*SS.nx + SS.ny*SS.ny + SS.nz*SS.nz;
+  document.getElementById('edisp').innerHTML =
+    '<div style="font-family:monospace;font-size:1.1rem;color:#0be8f0">E = ' + ef + 'h&#178; / 8mL&#178;</div>' +
+    '<div style="font-size:.78rem;color:#7a88aa;margin-top:.4rem">(nx&#178;+ny&#178;+nz&#178;) = ' + ef + '</div>';
+  SS.vx = (Math.random() > .5 ? 1 : -1) * (SS.nx * .1);
+  SS.vy = (Math.random() > .5 ? 1 : -1) * (SS.ny * .1);
+  SS.vz = (Math.random() > .5 ? 1 : -1) * (SS.nz * .1);
+  SS.px = SS.L/2; SS.py = SS.L/2; SS.pz = SS.L/2;
+  buildCloud();
+}
+function buildCloud() {
+  SS.cloud = [];
+  var nx=SS.nx, ny=SS.ny, nz=SS.nz, L=SS.L;
+  var tries=0, px, py, pz, prob;
+  while (SS.cloud.length < 2000 && tries < 12000) {
+    tries++;
+    px = Math.random()*L; py = Math.random()*L; pz = Math.random()*L;
+    prob = Math.pow(Math.sin(nx*Math.PI*px/L),2) *
+           Math.pow(Math.sin(ny*Math.PI*py/L),2) *
+           Math.pow(Math.sin(nz*Math.PI*pz/L),2);
+    if (Math.random() < prob) SS.cloud.push({x:px,y:py,z:pz,i:prob});
+  }
+}
+function setMode(m) {
+  SS.mode = m;
+  document.getElementById('mS').classList.toggle('on', m === 'single');
+  document.getElementById('mC').classList.toggle('on', m === 'cloud');
+}
+function resetSim() {
+  document.getElementById('slNx').value = 1;
+  document.getElementById('slNy').value = 1;
+  document.getElementById('slNz').value = 1;
+  document.getElementById('slL').value  = 10;
+  uSim();
+}
+function proj(x,y,z,L,W,H) {
+  var cx=x-L/2, cy=y-L/2, cz=z-L/2;
+  var cosY=Math.cos(SS.aY), sinY=Math.sin(SS.aY);
+  var rx=cx*cosY-cz*sinY, rz=cx*sinY+cz*cosY;
+  var cosX=Math.cos(SS.aX), sinX=Math.sin(SS.aX);
+  var ry=cy*cosX-rz*sinX, rz2=cy*sinX+rz*cosX;
+  var sc=400/(400+rz2+20);
+  return {x:W/2+rx*20*sc, y:H/2+ry*20*sc, sc:sc, z:rz2};
+}
+function drawBox(ctx,L,W,H) {
+  var v=[[0,0,0],[L,0,0],[L,L,0],[0,L,0],[0,0,L],[L,0,L],[L,L,L],[0,L,L]];
+  var e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  var pv=[], i;
+  for(i=0;i<v.length;i++) pv.push(proj(v[i][0],v[i][1],v[i][2],L,W,H));
+  ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=1;
+  for(i=0;i<e.length;i++){
+    ctx.beginPath();
+    ctx.moveTo(pv[e[i][0]].x, pv[e[i][0]].y);
+    ctx.lineTo(pv[e[i][1]].x, pv[e[i][1]].y);
+    ctx.stroke();
+  }
+}
+function initSim() {
+  simInit = true; uSim();
+  var canvas = document.getElementById('simCanvas');
+  var ctx = canvas.getContext('2d');
+  function resize() { canvas.width=canvas.parentElement.clientWidth; canvas.height=canvas.parentElement.clientHeight; }
+  resize(); window.addEventListener('resize', resize);
+  function loop() {
+    var L=SS.L, W=canvas.width, H=canvas.height, i, p, r, g, cl;
+    ctx.clearRect(0,0,W,H);
+    SS.aY += .005;
+    SS.aX = .3 + Math.sin(Date.now()/2000) * .1;
+    drawBox(ctx,L,W,H);
+    if (SS.mode === 'single') {
+      SS.px+=SS.vx; SS.py+=SS.vy; SS.pz+=SS.vz;
+      if(SS.px<0||SS.px>L){SS.vx*=-1;SS.px=Math.max(0,Math.min(L,SS.px));}
+      if(SS.py<0||SS.py>L){SS.vy*=-1;SS.py=Math.max(0,Math.min(L,SS.py));}
+      if(SS.pz<0||SS.pz>L){SS.vz*=-1;SS.pz=Math.max(0,Math.min(L,SS.pz));}
+      p=proj(SS.px,SS.py,SS.pz,L,W,H);
+      r=Math.max(3,10*p.sc);
+      g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);
+      g.addColorStop(0,'rgba(0,232,255,1)'); g.addColorStop(.5,'rgba(0,200,240,.5)'); g.addColorStop(1,'rgba(0,180,220,0)');
+      ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill();
+    } else {
+      cl=SS.cloud.slice().sort(function(a,b){return proj(b.x,b.y,b.z,L,W,H).z-proj(a.x,a.y,a.z,L,W,H).z;});
+      ctx.globalCompositeOperation='screen';
+      for(i=0;i<cl.length;i++){
+        p=proj(cl[i].x,cl[i].y,cl[i].z,L,W,H);
+        r=Math.max(.5,3*p.sc*cl[i].i);
+        ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2);
+        ctx.fillStyle='rgba(0,180,255,'+Math.min(1,cl[i].i*2)+')'; ctx.fill();
+      }
+      ctx.globalCompositeOperation='source-over';
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+var VS = {nx:1,ny:2,nz:1,aY:0,vx:[]};
+var visInit = false;
+function buildVox() {
+  VS.vx=[];
+  var nx=VS.nx,ny=VS.ny,nz=VS.nz,L=10,res=20,i,j,k,x,y,z,psi,prob;
+  for(i=0;i<=res;i++) for(j=0;j<=res;j++) for(k=0;k<=res;k++){
+    x=i/res*L; y=j/res*L; z=k/res*L;
+    psi=Math.sin(nx*Math.PI*x/L)*Math.sin(ny*Math.PI*y/L)*Math.sin(nz*Math.PI*z/L);
+    prob=psi*psi;
+    if(prob>.05) VS.vx.push({x:x,y:y,z:z,v:prob,s:psi>=0?1:-1});
+  }
+}
+function svq(axis,val) {
+  VS[axis]=val;
+  document.getElementById('vnxv').textContent=VS.nx;
+  document.getElementById('vnyv').textContent=VS.ny;
+  document.getElementById('vnzv').textContent=VS.nz;
+  var axes=['x','y','z'], cls=[['ac','ap','ak'],['ac','ap','ak'],['ac','ap','ak']];
+  var bi,ax,btns,ii;
+  for(bi=0;bi<axes.length;bi++){
+    ax=axes[bi];
+    btns=document.getElementById('vn'+ax+'b').children;
+    for(ii=0;ii<btns.length;ii++){
+      btns[ii].className='';
+      if(ii+1===VS['n'+ax]) btns[ii].className=cls[bi][bi];
+    }
+  }
+  buildVox();
+  document.getElementById('veq').innerHTML=
+    '<span style="font-family:monospace;color:#0be8f0;font-size:.85rem">psi ~ sin('+VS.nx+'x) x sin('+VS.ny+'y) x sin('+VS.nz+'z)</span>';
+}
+function vpj(x,y,z,W,H){
+  var L=10,cx=x-L/2,cy=y-L/2,cz=z-L/2;
+  var cosY=Math.cos(VS.aY),sinY=Math.sin(VS.aY);
+  var rx=cx*cosY-cz*sinY,rz=cx*sinY+cz*cosY;
+  var cosX=Math.cos(.4),sinX=Math.sin(.4);
+  var ry=cy*cosX-rz*sinX,rz2=cy*sinX+rz*cosX;
+  var sc=400/(400+rz2+20),ds=Math.min(W,H)/(L*1.5);
+  return {x:W/2+rx*ds*sc,y:H/2+ry*ds*sc,sc:sc,z:rz2};
+}
+function initVis(){
+  visInit=true; buildVox();
+  document.getElementById('veq').innerHTML='<span style="font-family:monospace;color:#0be8f0;font-size:.85rem">psi ~ sin('+VS.nx+'x) x sin('+VS.ny+'y) x sin('+VS.nz+'z)</span>';
+  var canvas=document.getElementById('visCanvas'), ctx=canvas.getContext('2d');
+  function resize(){canvas.width=canvas.parentElement.clientWidth;canvas.height=canvas.parentElement.clientHeight;}
+  resize(); window.addEventListener('resize',resize);
+  var bv=[[0,0,0],[10,0,0],[10,10,0],[0,10,0],[0,0,10],[10,0,10],[10,10,10],[0,10,10]];
+  var be=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  function loop(){
+    var W=canvas.width,H=canvas.height,i,pv=[],p,r,col,pts;
+    ctx.clearRect(0,0,W,H); VS.aY+=.003;
+    for(i=0;i<bv.length;i++) pv.push(vpj(bv[i][0],bv[i][1],bv[i][2],W,H));
+    ctx.strokeStyle='rgba(255,255,255,.1)'; ctx.lineWidth=1;
+    for(i=0;i<be.length;i++){
+      ctx.beginPath(); ctx.moveTo(pv[be[i][0]].x,pv[be[i][0]].y);
+      ctx.lineTo(pv[be[i][1]].x,pv[be[i][1]].y); ctx.stroke();
+    }
+    pts=VS.vx.slice().sort(function(a,b){return vpj(b.x,b.y,b.z,W,H).z-vpj(a.x,a.y,a.z,W,H).z;});
+    ctx.globalCompositeOperation='screen';
+    for(i=0;i<pts.length;i++){
+      p=vpj(pts[i].x,pts[i].y,pts[i].z,W,H);
+      r=Math.max(1,15*p.sc*pts[i].v);
+      col=pts[i].s>0?'0,255,255':'255,0,255';
+      ctx.beginPath(); ctx.arc(p.x,p.y,r,0,Math.PI*2);
+      ctx.fillStyle='rgba('+col+','+Math.min(.8,pts[i].v*1.5)+')'; ctx.fill();
+    }
+    ctx.globalCompositeOperation='source-over';
+    requestAnimationFrame(loop);
+  }
+  loop();
+}
+var QQ=[
+  {q:"Persamaan Schrodinger bergantung waktu digunakan untuk...",
+   o:["Menghitung energi stasioner partikel","Mengetahui warna partikel","Mendeskripsikan evolusi sistem kuantum terhadap waktu","Menentukan massa partikel dalam kotak"],
+   a:2,e:"Persamaan Schrodinger bergantung waktu menjelaskan bagaimana fungsi gelombang berevolusi seiring berjalannya waktu."},
+  {q:"Dalam model partikel dalam kotak 3D dengan sisi L, energi dikuantisasi berdasarkan rumus:",
+   o:["E = (h2/2mL2)(nx + ny + nz)","E = (h2/8mL2)(nx2 + ny2 + nz2)","E = mc2","E = (h/2pi)(nx2 + ny2 + nz2)"],
+   a:1,e:"Energi bergantung pada kuadrat bilangan kuantum (nx, ny, nz) dan berbanding terbalik dengan kuadrat panjang sisi L."},
+  {q:"Fungsi gelombang partikel dalam kotak 3D bernilai nol pada...",
+   o:["Pusat kotak","Hanya di dinding kotak","Dinding kotak dan di luar kotak","Tidak pernah bernilai nol"],
+   a:2,e:"Karena potensial di dinding dan di luar kotak tak terhingga, fungsi gelombangnya harus nol di sana."},
+  {q:"Probabilitas menemukan partikel pada suatu titik dalam ruang sebanding dengan...",
+   o:["Amplitudo fungsi gelombang","Kuadrat magnitudo fungsi gelombang |psi|2","Fase fungsi gelombang","Turunan fungsi gelombang"],
+   a:1,e:"Menurut interpretasi Born, kuadrat magnitudo fungsi gelombang memberikan probabilitas kepadatan."},
+  {q:"Jika ukuran kotak (L) diperbesar 2 kali lipat, maka tingkat energi dasar akan...",
+   o:["Berkurang menjadi 1/4 kalinya","Berkurang menjadi 1/2 kalinya","Bertambah menjadi 2 kali lipat","Bertambah menjadi 4 kali lipat"],
+   a:0,e:"Energi E sebanding dengan 1/L2. Jika L menjadi 2L, maka E menjadi 1/(2L)2 = 1/4 kalinya."},
+  {q:"Nilai bilangan kuantum (nx, ny, nz) terendah yang diizinkan adalah...",
+   o:["(0, 0, 0)","(1, 0, 0)","(1, 1, 1)","(1/2, 1/2, 1/2)"],
+   a:2,e:"Jika salah satu bilangan kuantum bernilai 0, seluruh fungsi gelombang menjadi nol (partikel tidak eksis)."},
+  {q:"Keadaan degenerasi energi dalam partikel kotak 3D kubus terjadi ketika...",
+   o:["Suhu sistem mencapai nol absolut","Kombinasi bilangan kuantum berbeda tetapi nilai (nx2+ny2+nz2) sama","Partikel keluar dari kotak","Energi partikel bernilai negatif"],
+   a:1,e:"Degenerasi berarti lebih dari satu keadaan kuantum memiliki nilai energi yang sama. Contoh: (2,1,1) dan (1,2,1)."},
+  {q:"Apa arti fisik dari fakta bahwa Zero-point energy tidak sama dengan nol?",
+   o:["Hukum kekekalan energi salah","Partikel kuantum tidak pernah bisa diam sepenuhnya","Kotak menyerap energi dari luar","Persamaan Schrodinger memiliki error"],
+   a:1,e:"Partikel memiliki energi kinetik minimum. Ini sesuai dengan Prinsip Ketidakpastian Heisenberg."},
+  {q:"Konstanta normalisasi untuk fungsi gelombang partikel dalam kotak kubus 3D dengan sisi L adalah...",
+   o:["akar(2/L)","akar(8/L3)","8/L3","L3/8"],
+   a:1,e:"Fungsi gelombang 3D adalah perkalian 3 fungsi 1D. Konstanta 1D adalah akar(2/L), dikali tiga kali menjadi akar(8/L3)."},
+  {q:"Jika nx=2, ny=2, nz=2, berapa banyak simpul (node) pada setiap sumbu di dalam kotak?",
+   o:["0","1","2","3"],
+   a:1,e:"Jumlah simpul di dalam kotak untuk bilangan kuantum n adalah n-1. Jika n=2, ada 1 simpul di tengah kotak."}
+];
+var KS={cur:0,score:0,done:false};
+function initKuis(){KS={cur:0,score:0,done:false};renderQ();}
+function renderQ(){
+  var cur=KS.cur;
+  if(cur>=QQ.length){renderResult();return;}
+  var q=QQ[cur],html,i;
+  document.getElementById('kctr').textContent=(cur+1)+' / '+QQ.length;
+  document.getElementById('kprog').style.width=((cur/QQ.length)*100)+'%';
+  html='<div class="kcard glass"><h2>'+q.q+'</h2><div class="opts">';
+  for(i=0;i<q.o.length;i++) html+='<button class="obtn" onclick="selA('+i+')">'+q.o[i]+'</button>';
+  html+='</div></div>';
+  document.getElementById('kcont').innerHTML=html;
+}
+function selA(idx){
+  if(KS.done) return;
+  KS.done=true;
+  var q=QQ[KS.cur],btns=document.querySelectorAll('.obtn'),i,exp,nxt;
+  for(i=0;i<btns.length;i++){
+    btns[i].disabled=true;
+    if(i===q.a) btns[i].className='obtn cor';
+    else if(i===idx) btns[i].className='obtn wrg';
+    else btns[i].className='obtn dim';
+  }
+  if(idx===q.a) KS.score++;
+  exp=document.createElement('div');
+  exp.className='expbox';
+  nxt=KS.cur<QQ.length-1?'Soal Selanjutnya &#8594;':'Lihat Hasil &#127881;';
+  exp.innerHTML='<h4>Penjelasan:</h4><p>'+q.e+'</p><button class="nxtbtn" onclick="nextQ()">'+nxt+'</button>';
+  document.querySelector('.kcard').appendChild(exp);
+}
+function nextQ(){
+  KS.cur++;
+  KS.done=false;
+  renderQ();
+}
+
+function renderResult(){
+  var pct = Math.round(KS.score / QQ.length * 100);
+  var msg = "";
+
+  if(pct === 100) msg = "Sempurna! Pemahaman Anda sangat baik.";
+  else if(pct >= 80) msg = "Sangat baik! Anda memahami sebagian besar konsep.";
+  else if(pct >= 60) msg = "Cukup baik, tetapi masih perlu belajar lagi.";
+  else if(pct >= 40) msg = "Pemahaman masih perlu ditingkatkan.";
+  else msg = "Disarankan mempelajari kembali konsep dasar.";
+
+  document.getElementById('kprog').style.width = "100%";
+
+  document.getElementById('kcont').innerHTML =
+    '<div class="rescrd glass">' +
+    '<span class="trp">🏆</span>' +
+    '<h2>Hasil Kuis</h2>' +
+    '<div class="scbig">' + KS.score + ' / ' + QQ.length + '</div>' +
+    '<div class="scsub">Skor Anda: ' + pct + '%</div>' +
+    '<p class="msg">' + msg + '</p>' +
+    '<button class="btn1" onclick="initKuis()">Ulangi Kuis</button>' +
+    '</div>';
+}
+</script>
+</body>
+</html> 
